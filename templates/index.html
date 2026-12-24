@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review Desk | Fashion retail</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f5ef;color:#203c36;font:17px/1.5 system-ui,sans-serif}
+main{width:min(1060px,92%);margin:auto;padding:5vh 0}
+header,footer,.score{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding-bottom:18px;border-bottom:1px solid #c6d0c9}
+.brand{font: bold 23px Georgia,serif}
+small,label{font:600 13px/1.5 system-ui;letter-spacing:1.4px;text-transform:uppercase}
+h1,h2{font:normal clamp(36px,5vw,60px)/1.08 Georgia,serif;margin:38px 0 12px;letter-spacing:-.03em}
+p{margin:0 0 25px;color:#516660}
+section{display:grid;grid-template-columns:1.15fr 1fr;gap:18px}
+form,article{background:white;border-radius:16px;padding:clamp(20px,3vw,34px)}
+form{border:1px solid #dae1dc}
+textarea{display:block;width:100%;min-height:145px;font:19px/1.5 system-ui;padding:15px;border:1px solid #9badad;border-radius:9px;margin:14px 0 18px;resize:vertical}
+button{border:none;background:#154e42;color:white;font:600 16px system-ui;padding:14px 22px;border-radius:7px;cursor:pointer}
+button:hover{background:#286a5c}a{color:inherit;margin-left:14px}
+aside{margin-top:22px;font-size:14px}
+aside button{font:14px system-ui;background:#eaf2ed;color:#154e42;padding:8px 11px;margin:4px 1px}
+aside button:hover{color:white}
+article{background:#113f37;color:#fff}
+article p{color:#d3e4db;margin:22px 0 0}
+h2{font-size:42px;margin:15px 0 30px}
+.score{margin:14px 0;font-size:16px;font-variant-numeric:tabular-nums}
+.score span{width:72px}.score strong{min-width:64px;text-align:right}
+.track{flex:1;border-radius:8px;background:#3f635d;overflow:hidden}
+.fill{height:10px;background:#c2d3cb}.Negative{background:#ffa592}.Positive{background:#bde59f}.Neutral{background:#f6d38b}
+footer{font-size:13px;color:#516660;margin-top:20px;flex-wrap:wrap}
+@media(max-width:740px){section{grid-template-columns:1fr}header small{font-size:10px}h1{margin-top:25px}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="brand">Review Desk</span><small>Fashion retail &nbsp; / &nbsp; AN6001</small></header>
+<h1>How does the customer feel?</h1>
+<p>Enter an English clothing review to see its predicted sentiment. Please omit personal details.</p>
+<section>
+<form method="post" action="/">
+<label for="review">Customer review</label>
+<textarea id="review" name="review" required maxlength="2000" placeholder="Type a review or try an example below.">{{ review }}</textarea>
+<button type="submit">Predict sentiment</button> <a href="/">Clear</a>
+<aside>Try
+{% for title,example in [('Fit','I love this dress. It fits perfectly and feels so soft.'),('Fabric','Terrible quality. The fabric is cheap and I returned it.'),('Mixed','Barely Satisfactory. A little ugly but good quality.')] %}
+<button type="button" data-example="{{ example }}" onclick="document.getElementById('review').value=this.dataset.example">{{ title }}</button>
+{% endfor %}
+</aside>
+</form>
+<article aria-live="polite">
+<small>Predicted sentiment</small>
+{% if prediction %}
+<h2>{{ prediction }}</h2>
+{% for label,score in probabilities.items() %}
+<div class="score">
+<span>{{ label }}</span>
+<div class="track"><div class="fill {{ label }}" style="width:{{ score }}%"></div></div>
+<strong>{{ '%.1f'|format(score) }}%</strong>
+</div>
+{% endfor %}
+<p>These scores reflect the model's estimates. Read mixed feedback in full before taking action.</p>
+{% else %}
+<h2>Ready for a review</h2>
+<p>Choose “Predict sentiment” to compare the scores for Negative, Neutral and Positive.</p>
+{% endif %}
+</article>
+</section>
+<footer><span>TF-IDF · Balanced logistic regression</span><span>Test accuracy 81.9% &nbsp; / &nbsp; Macro F1 0.638</span></footer>
+</main>
+</body>
+</html>
